@@ -1,0 +1,17 @@
+{
+  "name": "telehealth-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Corporate telemedicine platform — Express + WebRTC signaling + PDFKit",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.8.1",
+    "cookie": "^1.0.2",
+    "express": "^4.21.2",
+    "pdfkit": "^0.15.1",
+    "ws": "^8.18.0"
+  }
+}
