@@ -16,7 +16,7 @@ function createSchema() {
       slot_minutes INTEGER DEFAULT 30, created_at TEXT,
       phone TEXT DEFAULT '', license_no TEXT DEFAULT '', languages TEXT DEFAULT '[]',
       years_experience INTEGER DEFAULT 0, about TEXT DEFAULT '',
-      education_json TEXT DEFAULT '[]', experience_json TEXT DEFAULT '[]'
+      education_json TEXT DEFAULT '[]', experience_json TEXT DEFAULT '[]', photo TEXT DEFAULT ''
     );
     CREATE TABLE IF NOT EXISTS employees (
       id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT, department TEXT,
@@ -38,7 +38,7 @@ createSchema();
 
 // Backwards-compatible migration: add doctor-profile columns to existing DBs.
 function migrate() {
-  const cols = { phone: "TEXT DEFAULT ''", license_no: "TEXT DEFAULT ''", languages: "TEXT DEFAULT '[]'", years_experience: "INTEGER DEFAULT 0", about: "TEXT DEFAULT ''", education_json: "TEXT DEFAULT '[]'", experience_json: "TEXT DEFAULT '[]'" };
+  const cols = { phone: "TEXT DEFAULT ''", license_no: "TEXT DEFAULT ''", languages: "TEXT DEFAULT '[]'", years_experience: "INTEGER DEFAULT 0", about: "TEXT DEFAULT ''", education_json: "TEXT DEFAULT '[]'", experience_json: "TEXT DEFAULT '[]'", photo: "TEXT DEFAULT ''" };
   const have = new Set(db.prepare("PRAGMA table_info(doctors)").all().map((c) => c.name));
   for (const [name, type] of Object.entries(cols)) {
     if (!have.has(name)) db.exec(`ALTER TABLE doctors ADD COLUMN ${name} ${type}`);
@@ -56,21 +56,22 @@ const docJson = (d) => d && {
 export const doctors = {
   all: () => db.prepare("SELECT * FROM doctors ORDER BY name").all().map(docJson),
   get: (id) => docJson(db.prepare("SELECT * FROM doctors WHERE id=?").get(id)),
-  insert: (d) => db.prepare(`INSERT INTO doctors (id,name,specialty,email,bio,status,accent,rating,slot_minutes,created_at,phone,license_no,languages,years_experience,about,education_json,experience_json)
-    VALUES (@id,@name,@specialty,@email,@bio,@status,@accent,@rating,@slot_minutes,@created_at,@phone,@license_no,@languages,@years_experience,@about,@education_json,@experience_json)`).run({
-      phone: "", license_no: "", languages: "[]", years_experience: 0, about: "", education_json: "[]", experience_json: "[]", ...d,
+  insert: (d) => db.prepare(`INSERT INTO doctors (id,name,specialty,email,bio,status,accent,rating,slot_minutes,created_at,phone,license_no,languages,years_experience,about,education_json,experience_json,photo)
+    VALUES (@id,@name,@specialty,@email,@bio,@status,@accent,@rating,@slot_minutes,@created_at,@phone,@license_no,@languages,@years_experience,@about,@education_json,@experience_json,@photo)`).run({
+      phone: "", license_no: "", languages: "[]", years_experience: 0, about: "", education_json: "[]", experience_json: "[]", photo: "", ...d,
     }),
   update: (id, f) => {
     const cur = db.prepare("SELECT * FROM doctors WHERE id=?").get(id); if (!cur) return;
     const pick = (k, def) => (f[k] !== undefined ? f[k] : (cur[k] ?? def));
     db.prepare(`UPDATE doctors SET name=@name,specialty=@specialty,email=@email,bio=@bio,status=@status,slot_minutes=@slot_minutes,
-      phone=@phone,license_no=@license_no,languages=@languages,years_experience=@years_experience,about=@about,education_json=@education_json,experience_json=@experience_json WHERE id=@id`).run({
+      phone=@phone,license_no=@license_no,languages=@languages,years_experience=@years_experience,about=@about,education_json=@education_json,experience_json=@experience_json,photo=@photo WHERE id=@id`).run({
       id, name: pick("name"), specialty: pick("specialty"), email: pick("email"), bio: pick("bio"), status: pick("status"), slot_minutes: pick("slot_minutes", 30),
       phone: pick("phone", ""), license_no: pick("license_no", ""),
       languages: f.languages !== undefined ? JSON.stringify(f.languages) : (cur.languages || "[]"),
       years_experience: pick("years_experience", 0), about: pick("about", ""),
       education_json: f.education !== undefined ? JSON.stringify(f.education) : (cur.education_json || "[]"),
       experience_json: f.experience !== undefined ? JSON.stringify(f.experience) : (cur.experience_json || "[]"),
+      photo: pick("photo", ""),
     });
   },
   remove: (id) => db.prepare("DELETE FROM doctors WHERE id=?").run(id),

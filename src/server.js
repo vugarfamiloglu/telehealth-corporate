@@ -64,7 +64,7 @@ export function createServer() {
       status: "active", accent: b.accent || ACC[doctors.count() % ACC.length], rating: 4.8, slot_minutes: parseInt(b.slot_minutes) || 30, created_at: nowIso(),
       phone: b.phone || "", license_no: b.license_no || "", languages: JSON.stringify(b.languages || []),
       years_experience: parseInt(b.years_experience) || 0, about: b.about || "",
-      education_json: JSON.stringify(b.education || []), experience_json: JSON.stringify(b.experience || []),
+      education_json: JSON.stringify(b.education || []), experience_json: JSON.stringify(b.experience || []), photo: b.photo || "",
     };
     doctors.insert(d);
     log("info", "doctor", `Added Dr. ${d.name}`);

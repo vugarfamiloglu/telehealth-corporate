@@ -201,6 +201,18 @@ main.workbench { grid-area: workbench; overflow-y: auto; padding: 30px 36px 70px
 .profile-photo[data-accent="violet"] { background: linear-gradient(145deg, #8c7cf3, #5e4ec0); }
 .profile-photo[data-accent="amber"] { background: linear-gradient(145deg, #e8b13a, #b9810f); }
 .profile-photo[data-accent="mint"] { background: linear-gradient(145deg, #4fc6a3, #2c9e7c); }
+.profile-photo img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; }
+
+/* photo picker (add/edit modals) */
+.photo-pick { display: flex; align-items: center; gap: 16px; padding-bottom: 18px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+.photo-pick__preview { width: 76px; height: 76px; border-radius: 20px; flex-shrink: 0; display: grid; place-items: center; color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 26px; overflow: hidden; box-shadow: var(--shadow-sm); }
+.photo-pick__preview img { width: 100%; height: 100%; object-fit: cover; }
+.photo-pick__preview[data-accent="sage"] { background: linear-gradient(145deg, #4ba089, #2c6757); }
+.photo-pick__preview[data-accent="sky"] { background: linear-gradient(145deg, #4aa3e0, #2c6fae); }
+.photo-pick__preview[data-accent="coral"] { background: linear-gradient(145deg, #ef6670, #c83b48); }
+.photo-pick__preview[data-accent="violet"] { background: linear-gradient(145deg, #8c7cf3, #5e4ec0); }
+.photo-pick__preview[data-accent="amber"] { background: linear-gradient(145deg, #e8b13a, #b9810f); }
+.photo-pick__preview[data-accent="mint"] { background: linear-gradient(145deg, #4fc6a3, #2c9e7c); }
 .profile-stats { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 14px; }
 .profile-stat .v { font-family: var(--font-display); font-weight: 700; font-size: 18px; }
 .profile-stat .k { font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); }

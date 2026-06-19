@@ -22,9 +22,13 @@ export function Ecg({ width = 220, height = 30, bpm = 72 }: { width?: number; he
   );
 }
 
-export function Avatar({ name, accent, size = 38 }: { name: string; accent: string; size?: number }) {
+export function Avatar({ name, accent, size = 38, photo }: { name: string; accent: string; size?: number; photo?: string }) {
   const initials = name.replace(/^Dr\.?\s*/i, "").split(" ").map((s) => s[0]).slice(0, 2).join("").toUpperCase() || "?";
-  return <div className="avatar" data-accent={accent} style={{ width: size, height: size, fontSize: size * 0.37 }}>{initials}</div>;
+  return (
+    <div className="avatar" data-accent={accent} style={{ width: size, height: size, fontSize: size * 0.37, overflow: "hidden" }}>
+      {photo ? <img src={photo} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : initials}
+    </div>
+  );
 }
 
 export function Stars({ rating }: { rating: number }) {

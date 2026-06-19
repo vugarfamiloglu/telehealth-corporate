@@ -3,7 +3,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../api";
 import type { Doctor, DoctorProfileData, EduItem } from "../types";
 import { EmptyState, fmtDateTime, StatusBadge, Stars } from "../bits";
-import { Icon, toast } from "../ui";
+import { DoctorForm } from "../DoctorForm";
+import { Icon } from "../ui";
 
 const TABS = ["overview", "private", "education", "experience", "appointments"] as const;
 const TAB_LABEL: Record<string, string> = { overview: "Overview", private: "Private info", education: "Education", experience: "Experience", appointments: "Appointments" };
@@ -34,7 +35,7 @@ export function DoctorProfile() {
       <div className="panel" style={{ marginBottom: 18 }}>
         <div className="panel__body">
           <div className="profile-hero">
-            <div className="profile-photo" data-accent={d.accent}>{initials}</div>
+            <div className="profile-photo" data-accent={d.accent}>{d.photo ? <img src={d.photo} alt={d.name} /> : initials}</div>
             <div style={{ flex: 1, minWidth: 240 }}>
               <div className="row" style={{ gap: 12 }}>
                 <h1 style={{ fontSize: 26 }}>{d.name}</h1>
@@ -91,7 +92,7 @@ export function DoctorProfile() {
         )}
       </div></div>
 
-      {edit && <EditModal doctor={edit} onClose={() => setEdit(null)} onDone={() => { setEdit(null); load(); }} />}
+      {edit && <DoctorForm doctor={edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); load(); }} />}
     </div>
   );
 }
@@ -106,60 +107,6 @@ function Timeline({ items, empty }: { items: EduItem[]; empty: string }) {
           <div><div className="tl-title">{it.title}</div><div className="tl-org">{it.org}</div><div className="tl-year">{it.year}</div></div>
         </div>
       ))}
-    </div>
-  );
-}
-
-const dump = (items: EduItem[]) => items.map((it) => `${it.title} | ${it.org} | ${it.year}`).join("\n");
-const parse = (text: string): EduItem[] => text.split("\n").map((l) => l.split("|").map((s) => s.trim())).filter((p) => p[0]).map((p) => ({ title: p[0] || "", org: p[1] || "", year: p[2] || "" }));
-
-function EditModal({ doctor, onClose, onDone }: { doctor: Partial<Doctor>; onClose: () => void; onDone: () => void }) {
-  const [f, setF] = useState({
-    name: doctor.name || "", specialty: doctor.specialty || "", email: doctor.email || "", phone: doctor.phone || "",
-    license_no: doctor.license_no || "", languages: (doctor.languages || []).join(", "), years_experience: doctor.years_experience || 0,
-    slot_minutes: doctor.slot_minutes || 30, about: doctor.about || "", education: dump(doctor.education || []), experience: dump(doctor.experience || []),
-  });
-  const set = (k: string, v: string | number) => setF((p) => ({ ...p, [k]: v }));
-
-  const save = async () => {
-    if (!f.name.trim()) { toast.error("Name is required"); return; }
-    try {
-      await api.updateDoctor(doctor.id!, {
-        name: f.name, specialty: f.specialty, email: f.email, phone: f.phone, license_no: f.license_no,
-        languages: f.languages.split(",").map((s) => s.trim()).filter(Boolean), years_experience: Number(f.years_experience),
-        slot_minutes: Number(f.slot_minutes), about: f.about, education: parse(f.education), experience: parse(f.experience),
-      });
-      toast.success("Profile updated"); onDone();
-    } catch (e) { toast.error((e as Error).message); }
-  };
-
-  return (
-    <div className="modal-scrim" onMouseDown={onClose}>
-      <div className="modal modal--wide" onMouseDown={(e) => e.stopPropagation()}>
-        <h3 className="modal__title">Edit doctor profile</h3>
-        <div style={{ marginTop: 14 }}>
-          <div className="frow">
-            <div className="fgroup"><label className="flabel">Name</label><input className="field" value={f.name} onChange={(e) => set("name", e.target.value)} /></div>
-            <div className="fgroup"><label className="flabel">Specialty</label><input className="field" value={f.specialty} onChange={(e) => set("specialty", e.target.value)} /></div>
-          </div>
-          <div className="frow">
-            <div className="fgroup"><label className="flabel">Email</label><input className="field" value={f.email} onChange={(e) => set("email", e.target.value)} /></div>
-            <div className="fgroup"><label className="flabel">Phone</label><input className="field" value={f.phone} onChange={(e) => set("phone", e.target.value)} /></div>
-          </div>
-          <div className="frow">
-            <div className="fgroup"><label className="flabel">License no.</label><input className="field" value={f.license_no} onChange={(e) => set("license_no", e.target.value)} /></div>
-            <div className="fgroup"><label className="flabel">Languages (comma separated)</label><input className="field" value={f.languages} onChange={(e) => set("languages", e.target.value)} /></div>
-          </div>
-          <div className="frow">
-            <div className="fgroup"><label className="flabel">Years of experience</label><input className="field" type="number" value={f.years_experience} onChange={(e) => set("years_experience", e.target.value)} /></div>
-            <div className="fgroup"><label className="flabel">Slot length (min)</label><input className="field" type="number" value={f.slot_minutes} onChange={(e) => set("slot_minutes", e.target.value)} /></div>
-          </div>
-          <div className="fgroup"><label className="flabel">About</label><textarea className="field" value={f.about} onChange={(e) => set("about", e.target.value)} /></div>
-          <div className="fgroup"><label className="flabel">Education — one per line: Title | Organisation | Year</label><textarea className="field" value={f.education} placeholder="MD, Medicine | Harvard | 2010" onChange={(e) => set("education", e.target.value)} /></div>
-          <div className="fgroup"><label className="flabel">Experience — one per line: Title | Organisation | Year</label><textarea className="field" value={f.experience} placeholder="Consultant | TeleHealth | 2021–present" onChange={(e) => set("experience", e.target.value)} /></div>
-        </div>
-        <div className="modal__actions"><button className="btn btn--ghost" onClick={onClose}>Cancel</button><button className="btn btn--primary" onClick={save}>Save profile</button></div>
-      </div>
     </div>
   );
 }

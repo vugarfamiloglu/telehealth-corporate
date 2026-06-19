@@ -21,6 +21,7 @@ export interface Doctor {
   about: string;
   education: EduItem[];
   experience: EduItem[];
+  photo: string;
 }
 
 export interface DoctorProfileData {
