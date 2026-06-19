@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { api } from "../api";
 import type { Doctor } from "../types";
 import { Avatar, Stars } from "../bits";
@@ -10,6 +11,7 @@ const BLANK: Partial<Doctor> = { name: "", specialty: "General Practice", email:
 export function Doctors() {
   const [rows, setRows] = useState<Doctor[]>([]);
   const [edit, setEdit] = useState<Partial<Doctor> | null>(null);
+  const nav = useNavigate();
 
   const load = () => api.doctors().then(setRows).catch(() => {});
   useEffect(() => { load(); }, []);
@@ -35,7 +37,7 @@ export function Doctors() {
 
       <div className="doc-grid">
         {rows.map((d, i) => (
-          <div key={d.id} className="doc-card" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
+          <div key={d.id} className="doc-card" style={{ animationDelay: `${Math.min(i, 8) * 40}ms`, cursor: "pointer" }} onClick={() => nav(`/doctors/${d.id}`)}>
             <div className="row" style={{ gap: 12 }}>
               <Avatar name={d.name} accent={d.accent} size={46} />
               <div style={{ minWidth: 0 }}><div style={{ fontWeight: 600 }}>{d.name}</div><div className="muted" style={{ fontSize: 12.5 }}>{d.specialty}</div></div>
@@ -45,10 +47,10 @@ export function Doctors() {
               <span><Stars rating={d.rating} /> <span className="muted mono" style={{ fontSize: 11 }}>{d.rating.toFixed(1)}</span></span>
               <span className="chip">{d.slot_minutes}m slots</span>
             </div>
-            <div className="row" style={{ marginTop: "auto" }}>
+            <div className="row" style={{ marginTop: "auto" }} onClick={(e) => e.stopPropagation()}>
               <button className="btn btn--ghost btn--sm" onClick={() => toggleStatus(d)}>{d.status === "active" ? "Set off" : "Set on call"}</button>
               <div className="spacer" />
-              <button className="iconbtn" style={{ width: 32, height: 32 }} onClick={() => setEdit(d)}><Icon name="edit" size={14} /></button>
+              <button className="iconbtn" style={{ width: 32, height: 32 }} title="View profile" onClick={() => nav(`/doctors/${d.id}`)}><Icon name="users" size={14} /></button>
               <button className="iconbtn" style={{ width: 32, height: 32 }} onClick={() => remove(d)}><Icon name="trash" size={14} /></button>
             </div>
           </div>

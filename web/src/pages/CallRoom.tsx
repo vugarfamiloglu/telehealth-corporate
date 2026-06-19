@@ -40,7 +40,20 @@ export function CallRoom() {
     if (!c.cameraReal) toast.info("No camera found — sending a placeholder video");
     api.setStatus(id, "in_call").then(load);
   };
-  const endCall = () => { callRef.current?.end(); callRef.current = null; setStatus("ended"); setHasRemote(false); };
+  const endCall = () => {
+    callRef.current?.end();
+    callRef.current = null;
+    setHasRemote(false);
+    setMicOn(true);
+    setCamOn(true);
+    if (localRef.current) localRef.current.srcObject = null;
+    if (remoteRef.current) remoteRef.current.srcObject = null;
+    setStatus("idle"); // return to the ready state so the call can be restarted
+  };
+  const hangUp = () => {
+    endCall();
+    if (a.status === "in_call") api.setStatus(id, "scheduled").then(load).catch(() => {});
+  };
   const toggleMic = () => { const v = !micOn; setMicOn(v); callRef.current?.toggleAudio(v); };
   const toggleCam = () => { const v = !camOn; setCamOn(v); callRef.current?.toggleVideo(v); };
 
@@ -95,7 +108,7 @@ export function CallRoom() {
                   <>
                     <button className={`call-btn ${micOn ? "" : "off"}`} onClick={toggleMic} title="Mic"><Icon name={micOn ? "mic" : "micoff"} size={20} /></button>
                     <button className={`call-btn ${camOn ? "" : "off"}`} onClick={toggleCam} title="Camera"><Icon name={camOn ? "video" : "videooff"} size={20} /></button>
-                    <button className="call-btn end" onClick={endCall} title="End"><Icon name="phone" size={20} /></button>
+                    <button className="call-btn end" onClick={hangUp} title="End call"><Icon name="phone" size={20} /></button>
                   </>
                 )}
               </div>

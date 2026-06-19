@@ -50,13 +50,25 @@ export function createServer() {
 
   // ---- doctors ----
   app.get("/api/doctors", guard, (_req, res) => res.json(doctors.all()));
+  app.get("/api/doctors/:id", guard, (req, res) => {
+    const d = doctors.get(req.params.id);
+    if (!d) return res.status(404).json({ error: "not found" });
+    const appts = appointments.all().filter((a) => a.doctor_id === d.id).map(enrich);
+    res.json({ doctor: d, appointments: appts });
+  });
   app.post("/api/doctors", guard, (req, res) => {
     const b = req.body || {};
     if (!b.name) return res.status(400).json({ error: "name required" });
-    const d = { id: newId(), name: b.name, specialty: b.specialty || "General Practice", email: b.email || "", bio: b.bio || "", status: "active", accent: b.accent || ACC[doctors.count() % ACC.length], rating: 4.8, slot_minutes: parseInt(b.slot_minutes) || 30, created_at: nowIso() };
+    const d = {
+      id: newId(), name: b.name, specialty: b.specialty || "General Practice", email: b.email || "", bio: b.bio || "",
+      status: "active", accent: b.accent || ACC[doctors.count() % ACC.length], rating: 4.8, slot_minutes: parseInt(b.slot_minutes) || 30, created_at: nowIso(),
+      phone: b.phone || "", license_no: b.license_no || "", languages: JSON.stringify(b.languages || []),
+      years_experience: parseInt(b.years_experience) || 0, about: b.about || "",
+      education_json: JSON.stringify(b.education || []), experience_json: JSON.stringify(b.experience || []),
+    };
     doctors.insert(d);
     log("info", "doctor", `Added Dr. ${d.name}`);
-    res.json(d);
+    res.json(doctors.get(d.id));
   });
   app.put("/api/doctors/:id", guard, (req, res) => { if (!doctors.get(req.params.id)) return res.status(404).json({ error: "not found" }); doctors.update(req.params.id, req.body || {}); res.json({ ok: true }); });
   app.delete("/api/doctors/:id", guard, (req, res) => { doctors.remove(req.params.id); res.json({ ok: true }); });

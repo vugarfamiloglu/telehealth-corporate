@@ -9,6 +9,7 @@ import { Dashboard } from "./pages/Dashboard";
 import { Appointments } from "./pages/Appointments";
 import { CallRoom } from "./pages/CallRoom";
 import { Doctors } from "./pages/Doctors";
+import { DoctorProfile } from "./pages/DoctorProfile";
 import { Employees } from "./pages/Employees";
 import { Prescriptions } from "./pages/Prescriptions";
 import { History } from "./pages/History";
@@ -39,6 +40,7 @@ export default function App() {
           <Route path="/appointments" element={<Appointments />} />
           <Route path="/call/:id" element={<CallRoom />} />
           <Route path="/doctors" element={<Doctors />} />
+          <Route path="/doctors/:id" element={<DoctorProfile />} />
           <Route path="/employees" element={<Employees />} />
           <Route path="/prescriptions" element={<Prescriptions />} />
           <Route path="/history" element={<History />} />

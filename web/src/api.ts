@@ -1,4 +1,4 @@
-import type { AppointmentDetail, Appointment, DashboardData, Doctor, Employee, LogLine, Prescription, SettingsView, Slot } from "./types";
+import type { AppointmentDetail, Appointment, DashboardData, Doctor, DoctorProfileData, Employee, LogLine, Prescription, SettingsView, Slot } from "./types";
 
 async function req<T>(method: string, path: string, body?: unknown): Promise<T> {
   const opts: RequestInit = { method, credentials: "same-origin" };
@@ -21,6 +21,7 @@ export const api = {
   dashboard: () => req<DashboardData>("GET", "/api/dashboard"),
 
   doctors: () => req<Doctor[]>("GET", "/api/doctors"),
+  doctor: (id: string) => req<DoctorProfileData>("GET", `/api/doctors/${id}`),
   createDoctor: (d: Record<string, unknown>) => req<Doctor>("POST", "/api/doctors", d),
   updateDoctor: (id: string, d: Record<string, unknown>) => req<{ ok: boolean }>("PUT", `/api/doctors/${id}`, d),
   deleteDoctor: (id: string) => req<{ ok: boolean }>("DELETE", `/api/doctors/${id}`),

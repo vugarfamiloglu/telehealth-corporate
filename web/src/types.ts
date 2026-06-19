@@ -1,3 +1,9 @@
+export interface EduItem {
+  title: string;
+  org: string;
+  year: string;
+}
+
 export interface Doctor {
   id: string;
   name: string;
@@ -8,6 +14,18 @@ export interface Doctor {
   accent: string;
   rating: number;
   slot_minutes: number;
+  phone: string;
+  license_no: string;
+  languages: string[];
+  years_experience: number;
+  about: string;
+  education: EduItem[];
+  experience: EduItem[];
+}
+
+export interface DoctorProfileData {
+  doctor: Doctor;
+  appointments: Appointment[];
 }
 
 export interface Employee {
